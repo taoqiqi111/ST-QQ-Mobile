@@ -568,3 +568,12 @@ html.stqq-global-wrap dialog.popup:has(.popup-content #showRawPrompt) .popup-con
  html.stqq-global-wrap dialog.popup:has(.popup-content #showRawPrompt) .justifyLeft .flex1:not(.tokenGraph) {min-width:0!important;white-space:normal!important;overflow-wrap:anywhere!important;}
  html.stqq-global-wrap dialog.popup:has(.popup-content #showRawPrompt) .justifyLeft .flex-container > div:not(.flex1):last-child:not(.wide100p):not(.wide50p) {flex-shrink:0;}
 }
+
+
+/* v1.21.9: independent major summary dialog */
+dialog.stqq-summary-dialog {box-sizing:border-box;width:min(560px,calc(100vw - 24px));max-height:85vh;max-height:85dvh;overflow:auto;padding:12px;border:1px solid var(--SmartThemeBorderColor);border-radius:12px;background:var(--SmartThemeBlurTintColor);color:var(--SmartThemeBodyColor);}
+dialog.stqq-summary-dialog::backdrop {background:#0007;}
+dialog.stqq-summary-dialog h3,dialog.stqq-summary-dialog p {margin:0 0 8px;overflow-wrap:anywhere;}
+dialog.stqq-summary-dialog textarea {width:100%;box-sizing:border-box;min-height:100px;margin:8px 0;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;}
+dialog.stqq-summary-dialog .flex-container {flex-wrap:wrap;gap:6px;}
+dialog.stqq-summary-dialog .menu_button {flex:1 1 auto;width:auto;min-height:32px;}
