@@ -1,4 +1,5 @@
 import './theme-manager.js';
+import {startSummary,stopSummary,checkSummary,openSummary} from './major-summary.js';
 import {startPersonaOrganizer,syncPersonaOrganizer,stopPersonaOrganizer} from './persona-organizer.js';
 import {openFontManager,startFontManager,stopFontManager} from './font-manager.js';
 import {startBackgroundMonitor,stopBackgroundMonitor} from './background-monitor.js';
@@ -8,7 +9,7 @@ import {start503Retry,stop503Retry,ensure503Retry} from './retry-503.js';
 const KEY='stqqMobileUI';
 let observer, frame=0;
 const DEFAULT_MOTTO='世界无限，此爱不变';
-const defaults={home:true,persona:true,globalWrap:true,backgroundMonitor:true,retry503:true,retry503Count:5,motto:DEFAULT_MOTTO};
+const defaults={home:true,persona:true,globalWrap:true,backgroundMonitor:true,retry503:true,retry503Count:5,summaryReminder:true,summaryInterval:50,motto:DEFAULT_MOTTO};
 let settings={...defaults};
 const expanded=new Map();
 const showAllLists=new WeakMap();
@@ -82,6 +83,9 @@ function settingsPanel(){
  for(const [key,label] of [['globalWrap','全局名称自动换行'],['home','QQ 风格最近聊天'],['persona','User 人设整理（仅当前 Char 绑定）']]){
   checkbox(displayGroup,key,label,()=>{apply();schedule();});
  }
+ const summaryGroup=group('大总结','每累计指定楼层提醒一次，独立生成，不续写正文。');
+ checkbox(summaryGroup,'summaryReminder','大总结提醒',()=>checkSummary());
+ const summaryRow=el('div','stqq-503-count-row'),summaryLabel=el('label','','提醒间隔（楼）'),summaryInput=el('input','text_pole');summaryInput.id='stqq-summary-interval';summaryLabel.htmlFor=summaryInput.id;summaryInput.type='number';summaryInput.min='1';summaryInput.max='500';summaryInput.step='1';summaryInput.value=String(Math.max(1,Math.min(500,Math.round(Number(settings.summaryInterval)||50))));summaryInput.addEventListener('change',()=>{settings.summaryInterval=Math.max(1,Math.min(500,Math.round(Number(summaryInput.value)||50)));summaryInput.value=String(settings.summaryInterval);persist();checkSummary();});summaryRow.append(summaryLabel,summaryInput);summaryGroup.append(summaryRow);const summaryStatus=el('small','stqq-503-status');summaryStatus.id='stqq-summary-status';summaryGroup.append(summaryStatus);const summaryButton=el('button','menu_button','查看 / 生成大总结');summaryButton.type='button';summaryButton.addEventListener('click',openSummary);summaryGroup.append(summaryButton);
  const appearanceGroup=group('主题与外观','集中管理主题、背景、字体和主页文案。');
  const mottoRow=el('div','stqq-motto-row');
  const mottoLabel=el('label','','主页文案');mottoLabel.htmlFor='stqq-motto-input';
@@ -123,7 +127,7 @@ function settingsPanel(){
  mediaActions.append(mediaStart,mediaStop);mediaBox.append(mediaActions);
  mediaBox.append(el('small','stqq-bg-media-note','请先在 X 浏览器的酒馆网站设置中开启「允许后台播放」。此方法只能降低浏览器进程被回收的概率，不能保证网页 JS 不被冻结，也不能保证 AI 请求一定持续。页面刷新后需要重新手动启动。'));
  protectionGroup.append(mediaBox);renderMediaKeepAliveStatus();
- panel.append(toggle,body);host.append(panel);renderBackgroundStatus();renderMediaKeepAliveStatus();render503RetryStatus();
+ panel.append(toggle,body);host.append(panel);checkSummary();renderBackgroundStatus();renderMediaKeepAliveStatus();render503RetryStatus();
 }
 function timeOf(item){
  const date=item.querySelector('.chatDate');
@@ -362,6 +366,7 @@ function start(){
  window.addEventListener('resize',queueWorldTitles);
  document.fonts?.addEventListener?.('loadingdone',queueWorldTitles);
  startFontManager();void startPersonaOrganizer(settings.persona);startBackgroundMonitor(settings.backgroundMonitor!==false,context(),renderBackgroundStatus);settings.retry503Count=Math.max(1,Math.min(10,Math.round(Number(settings.retry503Count)||5)));start503Retry(settings.retry503!==false,render503RetryStatus,settings.retry503Count);
+ startSummary(context,()=>settings);
  observer=new MutationObserver(onMutations);
  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class'],characterData:true});
  const c=context();
@@ -376,6 +381,6 @@ function start(){
  }
  schedule();
 }
-export function onDisable(){const tm=document.getElementById('stqq-theme-dialog');if(tm?.open)tm.close();for(const fn of eventCleanup)fn();eventCleanup=[];jobs.clear();document.removeEventListener('input',worldInput);window.removeEventListener('resize',queueWorldTitles);document.fonts?.removeEventListener?.('loadingdone',queueWorldTitles);clearWorldTitles();document.getElementById('stqq-persona-lore-link')?.remove();document.getElementById('persona_controls')?.classList.remove('stqq-compact-persona-controls');stopPersonaOrganizer();stopFontManager();stopBackgroundMonitor();stopMediaKeepAlive(renderMediaKeepAliveStatus);stop503Retry();observer?.disconnect();observer=null;if(frame)cancelAnimationFrame(frame);frame=0;document.documentElement.classList.remove('stqq-ext','stqq-home','stqq-regex-wrap','stqq-world-wrap','stqq-global-wrap');document.querySelectorAll('.recentChatList.stqq-grouped').forEach(restore);document.getElementById('stqq-settings')?.remove();document.querySelectorAll('.stqq-bg-hidden').forEach(n=>n.classList.remove('stqq-bg-hidden'));document.querySelectorAll('.stqq-native-entry-hidden').forEach(n=>n.classList.remove('stqq-native-entry-hidden'));document.querySelectorAll('#stqq-native-bg,#stqq-bg-back,#stqq-format-back').forEach(n=>n.remove());document.querySelectorAll('.stqq-message-words,#stqq-chat-words,.stqq-theme-shortcut').forEach(n=>n.remove());}
+export function onDisable(){stopSummary();const tm=document.getElementById('stqq-theme-dialog');if(tm?.open)tm.close();for(const fn of eventCleanup)fn();eventCleanup=[];jobs.clear();document.removeEventListener('input',worldInput);window.removeEventListener('resize',queueWorldTitles);document.fonts?.removeEventListener?.('loadingdone',queueWorldTitles);clearWorldTitles();document.getElementById('stqq-persona-lore-link')?.remove();document.getElementById('persona_controls')?.classList.remove('stqq-compact-persona-controls');stopPersonaOrganizer();stopFontManager();stopBackgroundMonitor();stopMediaKeepAlive(renderMediaKeepAliveStatus);stop503Retry();observer?.disconnect();observer=null;if(frame)cancelAnimationFrame(frame);frame=0;document.documentElement.classList.remove('stqq-ext','stqq-home','stqq-regex-wrap','stqq-world-wrap','stqq-global-wrap');document.querySelectorAll('.recentChatList.stqq-grouped').forEach(restore);document.getElementById('stqq-settings')?.remove();document.querySelectorAll('.stqq-bg-hidden').forEach(n=>n.classList.remove('stqq-bg-hidden'));document.querySelectorAll('.stqq-native-entry-hidden').forEach(n=>n.classList.remove('stqq-native-entry-hidden'));document.querySelectorAll('#stqq-native-bg,#stqq-bg-back,#stqq-format-back').forEach(n=>n.remove());document.querySelectorAll('.stqq-message-words,#stqq-chat-words,.stqq-theme-shortcut').forEach(n=>n.remove());}
 export function onEnable(){start();}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
