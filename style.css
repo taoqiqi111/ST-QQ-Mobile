@@ -577,3 +577,8 @@ dialog.stqq-summary-dialog h3,dialog.stqq-summary-dialog p {margin:0 0 8px;overf
 dialog.stqq-summary-dialog textarea {width:100%;box-sizing:border-box;min-height:100px;margin:8px 0;resize:vertical;white-space:pre-wrap;overflow-wrap:anywhere;}
 dialog.stqq-summary-dialog .flex-container {flex-wrap:wrap;gap:6px;}
 dialog.stqq-summary-dialog .menu_button {flex:1 1 auto;width:auto;min-height:32px;}
+
+/* Character chat audit */
+.stqq-audit-dialog input{width:100%;box-sizing:border-box;margin:4px 0;}
+.stqq-audit-item{border:1px solid var(--SmartThemeBorderColor);border-radius:8px;padding:8px;margin:6px 0;overflow-wrap:anywhere;}
+.stqq-audit-file{display:flex;align-items:center;gap:8px;padding:5px 0;min-width:0;}.stqq-audit-file span{flex:1;min-width:0;overflow-wrap:anywhere;}.stqq-audit-file .menu_button{flex:0 0 auto;}
